@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>satudataSCI</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#152A22">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --ink:#152A22;
+    --bg:#EEF1EC;
+    --paper:#FFFFFF;
+    --line:#D6DCD3;
+    --muted:#6B7A70;
+    --green:#3E7D5B;
+    --green-dark:#2C5C43;
+    --brick:#A94B3E;
+    --brick-dark:#8A3C31;
+    --amber:#C08A2E;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    padding-bottom:80px;
+  }
+  h1,h2,h3,.display{ font-family:'Space Grotesk', sans-serif; }
+  .mono{ font-family:'IBM Plex Mono', monospace; }
+
+  header.topbar{
+    background:var(--ink); color:#fff; padding:18px 20px 16px;
+    position:relative; overflow:hidden;
+  }
+  header.topbar svg.contour{ position:absolute; right:-10px; top:-10px; opacity:.18; width:160px; height:160px; }
+  header.topbar .brand{ font-size:22px; font-weight:700; letter-spacing:.3px; display:flex; align-items:baseline; gap:6px;}
+  header.topbar .brand span.sub{ font-size:11px; font-weight:500; opacity:.75; font-family:'IBM Plex Sans'; letter-spacing:1px; text-transform:uppercase;}
+  header.topbar .tagline{ font-size:12.5px; opacity:.8; margin-top:4px; max-width:520px;}
+
+  .wrap{ max-width:640px; margin:0 auto; padding:16px; }
+
+  .card{
+    background:var(--paper); border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px; margin-bottom:14px;
+  }
+  .card h2{ font-size:15px; margin:0 0 12px; display:flex; align-items:center; gap:8px; }
+  .card h2 .badge{
+    width:22px;height:22px;border-radius:6px;background:var(--green);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none;
+  }
+  .card.retak h2 .badge{ background:var(--brick); }
+
+  label{ display:block; font-size:12.5px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+  label.req::after{ content:" *"; color:var(--brick); }
+  input[type=text], input[type=number], input[type=date], select, textarea{
+    width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:7px;
+    font-size:14.5px; font-family:inherit; background:#fff; color:var(--ink);
+  }
+  input:focus, select:focus, textarea:focus{ outline:2px solid var(--green); outline-offset:1px; }
+  textarea{ min-height:56px; resize:vertical; }
+  .row2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .row3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+  @media (max-width:420px){ .row3{ grid-template-columns:1fr 1fr; } }
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    padding:10px 14px; border-radius:8px; border:1px solid var(--line);
+    background:#fff; color:var(--ink); font-size:13.5px; font-weight:600; cursor:pointer;
+  }
+  .btn:active{ transform:translateY(1px); }
+  .btn.primary{ background:var(--green); border-color:var(--green); color:#fff; width:100%; padding:13px; font-size:15px;}
+  .card.retak .btn.primary{ background:var(--brick); border-color:var(--brick); }
+  .btn.ghost{ background:transparent; }
+  .btn.small{ padding:7px 10px; font-size:12.5px; }
+  .btn.block{ width:100%; margin-top:6px; }
+
+  .photo-row{ display:flex; align-items:center; gap:10px; margin-top:6px; }
+  .thumb{ width:52px; height:52px; border-radius:7px; object-fit:cover; border:1px solid var(--line); background:#f2f2f2; flex:none;}
+  .thumb.empty{ display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:10px; text-align:center;}
+
+  .gps-box{ display:flex; align-items:center; gap:10px; margin-top:6px; flex-wrap:wrap;}
+  .gps-val{ font-size:12.5px; color:var(--muted); }
+
+  .jenis-select{ font-size:16px; padding:12px; font-weight:600; }
+
+  .subcard{ border:1px solid var(--line); border-radius:8px; padding:10px 10px 4px; margin:10px 0; background:#FBFBF9;}
+  .subcard .sub-title{ font-size:13px; font-weight:700; margin-bottom:2px; }
+  .subrow{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;}
+  .side-block{ border-top:1px dashed var(--line); padding-top:8px; margin-top:8px;}
+  .side-block:first-of-type{ border-top:none; padding-top:0; margin-top:6px;}
+  .side-label{ font-size:11.5px; font-weight:600; color:var(--muted); margin-bottom:4px;}
+
+  .no-pill{
+    display:inline-flex; align-items:center; gap:6px; background:#F1F4EF; border:1px solid var(--line);
+    padding:6px 10px; border-radius:20px; font-size:12.5px; font-weight:600; color:var(--green-dark); margin-bottom:6px;
+  }
+  .card.retak .no-pill{ color:var(--brick-dark); }
+
+  .export-bar{ display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .count-chip{ font-size:12px; color:var(--muted); }
+
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(21,42,34,.55); display:flex; align-items:center; justify-content:center;
+    z-index:50; padding:20px;
+  }
+  .modal{ background:#fff; border-radius:12px; padding:20px; max-width:420px; width:100%; }
+  .modal h3{ margin:0 0 8px; font-size:16px;}
+  .modal p{ font-size:13px; color:var(--muted); line-height:1.5; }
+
+  .loading-overlay{
+    position:fixed; inset:0; background:rgba(21,42,34,.65); display:none; align-items:center; justify-content:center;
+    z-index:60; color:#fff; flex-direction:column; gap:12px;
+  }
+  .loading-overlay.show{ display:flex; }
+  .spinner{ width:34px; height:34px; border-radius:50%; border:3px solid rgba(255,255,255,.3); border-top-color:#fff; animation:spin .8s linear infinite;}
+  @keyframes spin{ to{ transform:rotate(360deg);} }
+
+  .toast{
+    position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff;
+    padding:10px 16px; border-radius:8px; font-size:13.5px; z-index:70; opacity:0; transition:opacity .25s;
+    max-width:90%; text-align:center;
+  }
+  .toast.show{ opacity:1; }
+
+  .hint{ font-size:11.5px; color:var(--muted); margin-top:4px; }
+  .footer-note{ text-align:center; font-size:11px; color:var(--muted); margin:18px 0 6px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <svg class="contour" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M10 150 Q 60 100 110 150 T 210 150" stroke="#fff" stroke-width="2"/>
+    <path d="M-10 120 Q 50 60 110 120 T 230 120" stroke="#fff" stroke-width="2"/>
+    <path d="M-10 90 Q 50 30 110 90 T 230 90" stroke="#fff" stroke-width="2"/>
+  </svg>
+  <div class="brand">satudataSCI <span class="sub">Pendataan Humas</span></div>
+  <div class="tagline">Formulir lapangan untuk pendataan tanam tumbuh dan rumah retak.</div>
+</header>
+
+<div class="wrap">
+
+  <!-- DATA PETUGAS -->
+  <div class="card">
+    <h2><span class="badge">1</span>Data Petugas</h2>
+    <label class="req">Nama Petugas</label>
+    <input type="text" id="p_nama" placeholder="Nama lengkap petugas">
+
+    <label class="req">No ID Petugas</label>
+    <input type="text" id="p_id" placeholder="Nomor ID petugas">
+
+    <label>Foto Petugas</label>
+    <div class="photo-row">
+      <img class="thumb empty" id="p_foto_thumb">
+      <button type="button" class="btn small" onclick="triggerPhoto('p_foto')">Ambil / Pilih Foto</button>
+      <input type="file" accept="image/*" capture="environment" id="p_foto" style="display:none" onchange="handlePhoto(this,'p_foto_thumb')">
+    </div>
+
+    <label>Nama Humas Pendamping Desa</label>
+    <input type="text" id="p_humas" placeholder="Nama humas pendamping desa">
+
+    <label>Foto Humas Pendamping</label>
+    <div class="photo-row">
+      <img class="thumb empty" id="p_humas_foto_thumb">
+      <button type="button" class="btn small" onclick="triggerPhoto('p_humas_foto')">Ambil / Pilih Foto</button>
+      <input type="file" accept="image/*" capture="environment" id="p_humas_foto" style="display:none" onchange="handlePhoto(this,'p_humas_foto_thumb')">
+    </div>
+
+    <label class="req">Tanggal Pendataan</label>
+    <input type="date" id="p_tanggal">
+  </div>
+
+  <!-- JENIS PENDATAAN -->
+  <div class="card">
+    <h2><span class="badge">2</span>Jenis Pendataan</h2>
+    <select id="jenis" class="jenis-select" onchange="onJenisChange()">
+      <option value="">— Pilih jenis pendataan —</option>
+      <option value="tanam">Pendataan Tanam Tumbuh</option>
+      <option value="retak">Pendataan Rumah Retak</option>
+    </select>
+  </div>
+
+  <!-- FORM TANAM TUMBUH -->
+  <div class="card" id="form_tanam" style="display:none">
+    <h2><span class="badge">🌱</span>Pendataan Tanam Tumbuh</h2>
+    <div class="no-pill">No entri: <span class="mono" id="t_no_display">-</span></div>
+
+    <label class="req">Nama Pemilik</label>
+    <input type="text" id="t_pemilik">
+
+    <label class="req">Kabupaten / Kota</label>
+    <select id="t_kab" onchange="cascadeLocation('t')"></select>
+
+    <label class="req">Kecamatan</label>
+    <select id="t_kec" onchange="cascadeLocation('t', 'kec')"></select>
+
+    <label class="req">Desa</label>
+    <select id="t_desa"></select>
+
+    <label>Jenis Lahan</label>
+    <input type="text" id="t_lahan">
+
+    <label>Nama Tanaman</label>
+    <input type="text" id="t_tanaman">
+
+    <label>Jumlah Tanam Tumbuh</label>
+    <input type="number" id="t_jumlah" min="0" inputmode="numeric">
+
+    <div class="row2">
+      <div>
+        <label>Lintasan</label>
+        <select id="t_lintasan">
+          <option value="RL">RL</option>
+          <option value="SL">SL</option>
+        </select>
+      </div>
+      <div>
+        <label>No Lintasan</label>
+        <input type="number" id="t_no_lintasan" inputmode="numeric">
+      </div>
+    </div>
+
+    <div class="row2">
+      <div>
+        <label>Dari</label>
+        <input type="number" id="t_dari" inputmode="numeric">
+      </div>
+      <div>
+        <label>Sampai Dengan</label>
+        <input type="number" id="t_sampai" inputmode="numeric">
+      </div>
+    </div>
+
+    <label>Keterangan</label>
+    <textarea id="t_ket"></textarea>
+
+    <label>Foto</label>
+    <div class="photo-row">
+      <img class="thumb empty" id="t_foto_thumb">
+      <button type="button" class="btn small" onclick="triggerPhoto('t_foto')">Ambil / Pilih Foto</button>
+      <input type="file" accept="image/*" capture="environment" id="t_foto" style="display:none" onchange="handlePhoto(this,'t_foto_thumb')">
+    </div>
+
+    <label>Koordinat Lokasi</label>
+    <div class="gps-box">
+      <button type="button" class="btn small" onclick="ambilKoordinat('t')">📍 Ambil Koordinat</button>
+      <span class="gps-val mono" id="t_gps_val">Belum diambil</span>
+    </div>
+
+    <button type="button" class="btn primary" style="margin-top:16px" onclick="simpanData('tanam')">Simpan Data</button>
+
+    <div class="export-bar">
+      <button type="button" class="btn small" onclick="exportData('tanam','xlsx')">⬇ Unduh Excel (.xlsx)</button>
+      <button type="button" class="btn small" onclick="exportData('tanam','csv')">⬇ Unduh CSV</button>
+    </div>
+    <div class="count-chip mono" id="t_count">0 entri tersimpan</div>
+  </div>
+
+  <!-- FORM RUMAH RETAK -->
+  <div class="card retak" id="form_retak" style="display:none">
+    <h2><span class="badge">🏚</span>Pendataan Rumah Retak</h2>
+    <div class="no-pill">No entri: <span class="mono" id="r_no_display">-</span></div>
+
+    <label class="req">Nama Pemilik</label>
+    <input type="text" id="r_pemilik">
+
+    <label class="req">Kabupaten / Kota</label>
+    <select id="r_kab" onchange="cascadeLocation('r')"></select>
+
+    <label class="req">Kecamatan</label>
+    <select id="r_kec" onchange="cascadeLocation('r', 'kec')"></select>
+
+    <label class="req">Desa</label>
+    <select id="r_desa"></select>
+
+    <label>Dusun</label>
+    <input type="text" id="r_dusun">
+
+    <div class="row2">
+      <div>
+        <label>RT</label>
+        <input type="number" id="r_rt" inputmode="numeric">
+      </div>
+      <div>
+        <label>RW</label>
+        <input type="number" id="r_rw" inputmode="numeric">
+      </div>
+    </div>
+
+    <label>No KTP</label>
+    <input type="text" id="r_ktp" inputmode="numeric" pattern="[0-9]*" maxlength="16" placeholder="16 digit NIK">
+
+    <label>Jenis Bangunan</label>
+    <select id="r_bangunan">
+      <option value="Permanen">Permanen</option>
+      <option value="Semi Permanen">Semi Permanen</option>
+      <option value="Papan">Papan</option>
+    </select>
+
+    <div class="row2">
+      <div>
+        <label>Lintasan Terdekat</label>
+        <select id="r_lintasan">
+          <option value="RL">RL</option>
+          <option value="SL">SL</option>
+        </select>
+      </div>
+      <div>
+        <label>No Lintasan</label>
+        <input type="number" id="r_no_lintasan" inputmode="numeric">
+      </div>
+    </div>
+
+    <label>SP/TR Terdekat</label>
+    <input type="text" id="r_sptr">
+
+    <label>Keterangan</label>
+    <textarea id="r_ket"></textarea>
+
+    <label style="margin-top:14px">Jenis Kerusakan dan Foto</label>
+    <div id="rooms_container"></div>
+
+    <label>Koordinat Lokasi</label>
+    <div class="gps-box">
+      <button type="button" class="btn small" onclick="ambilKoordinat('r')">📍 Ambil Koordinat</button>
+      <span class="gps-val mono" id="r_gps_val">Belum diambil</span>
+    </div>
+
+    <button type="button" class="btn primary" style="margin-top:16px" onclick="simpanData('retak')">Simpan Data</button>
+
+    <div class="export-bar">
+      <button type="button" class="btn small" onclick="exportData('retak','xlsx')">⬇ Unduh Excel (.xlsx)</button>
+      <button type="button" class="btn small" onclick="exportData('retak','csv')">⬇ Unduh CSV</button>
+    </div>
+    <div class="count-chip mono" id="r_count">0 entri tersimpan</div>
+  </div>
+
+  <div class="footer-note">satudataSCI · data disimpan di perangkat ini dan (bila diatur) disinkronkan ke Google Sheet.</div>
+</div>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div id="loadingText">Menyimpan data…</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- DATA WILAYAH ---------------- */
+const LOCATION_DATA = {
+  "Muara Enim": { "Lembak": ["Kemang","Lembak","Tanjung Baru","Tapus"] },
+  "Prabumulih": {
+    "Cambai": ["Cambai","Pangkul","Sindur"],
+    "Prabumulih Timur": ["Gunung Ibul","Karang Jaya","Muara Dua"]
+  }
+};
+const ROOMS = ["Ruang Tamu","Ruang Kamar","Ruang Makan","Ruang Dapur","Kamar Mandi","Lantai","Pondasi","Lain-lain"];
+const KONDISI = ["RRBT","RTBS","RTLT"];
+
+/* ---------------- STORAGE HELPERS ---------------- */
+async function storeGet(key, shared){
+  try{ const r = await window.storage.get(key, !!shared); return r ? r.value : null; }
+  catch(e){ return null; }
+}
+async function storeSet(key, value, shared){
+  try{ await window.storage.set(key, value, !!shared); return true; }
+  catch(e){ console.error('storage set failed', e); return false; }
+}
+
+/* ---------------- INIT ---------------- */
+let photoData = {}; // id -> {name, dataUrl}
+let gpsData = { t: null, r: null };
+
+function populateKab(prefix){
+  const kab = document.getElementById(prefix+'_kab');
+  kab.innerHTML = '<option value="">— Pilih —</option>' +
+    Object.keys(LOCATION_DATA).map(k=>`<option value="${k}">${k}</option>`).join('');
+}
+
+function cascadeLocation(prefix, level){
+  const kab = document.getElementById(prefix+'_kab').value;
+  const kecSel = document.getElementById(prefix+'_kec');
+  const desaSel = document.getElementById(prefix+'_desa');
+  if(!level){ // kab changed -> rebuild kec
+    const kecList = kab ? Object.keys(LOCATION_DATA[kab]) : [];
+    kecSel.innerHTML = '<option value="">— Pilih —</option>' + kecList.map(k=>`<option value="${k}">${k}</option>`).join('');
+    desaSel.innerHTML = '<option value="">— Pilih —</option>';
+  } else {
+    const kec = kecSel.value;
+    const desaList = (kab && kec && LOCATION_DATA[kab][kec]) ? LOCATION_DATA[kab][kec] : [];
+    desaSel.innerHTML = '<option value="">— Pilih —</option>' + desaList.map(d=>`<option value="${d}">${d}</option>`).join('');
+  }
+}
+
+function onJenisChange(){
+  const v = document.getElementById('jenis').value;
+  document.getElementById('form_tanam').style.display = (v==='tanam') ? 'block' : 'none';
+  document.getElementById('form_retak').style.display = (v==='retak') ? 'block' : 'none';
+}
+
+function buildRooms(){
+  const c = document.getElementById('rooms_container');
+  c.innerHTML = ROOMS.map((room, ri)=>{
+    return `<div class="subcard">
+      <div class="sub-title">${room}</div>
+      ${['Luar','Dalam'].map(side=>{
+        const idBase = `room_${ri}_${side}`;
+        return `<div class="side-block">
+          <div class="side-label">Dinding Bagian ${side}</div>
+          <select id="${idBase}_kondisi">
+            <option value="">— Kondisi —</option>
+            ${KONDISI.map(k=>`<option value="${k}">${k}</option>`).join('')}
+          </select>
+          <div class="photo-row">
+            <img class="thumb empty" id="${idBase}_thumb">
+            <button type="button" class="btn small" onclick="triggerPhoto('${idBase}_foto')">Ambil / Pilih Foto</button>
+            <input type="file" accept="image/*" capture="environment" id="${idBase}_foto" style="display:none" onchange="handlePhoto(this,'${idBase}_thumb')">
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('');
+}
+
+function triggerPhoto(id){ document.getElementById(id).click(); }
+
+function handlePhoto(input, thumbId){
+  const file = input.files[0];
+  const thumb = document.getElementById(thumbId);
+  if(!file){ return; }
+  const reader = new FileReader();
+  reader.onload = function(e){
+    photoData[input.id] = { name: file.name, dataUrl: e.target.result };
+    thumb.src = e.target.result;
+    thumb.classList.remove('empty');
+  };
+  reader.readAsDataURL(file);
+}
+
+function ambilKoordinat(prefix){
+  const span = document.getElementById(prefix+'_gps_val');
+  if(!navigator.geolocation){ span.textContent = 'GPS tidak didukung perangkat ini'; return; }
+  span.textContent = 'Mengambil lokasi…';
+  navigator.geolocation.getCurrentPosition(
+    pos=>{
+      const lat = pos.coords.latitude.toFixed(6);
+      const lng = pos.coords.longitude.toFixed(6);
+      gpsData[prefix] = { lat, lng };
+      span.textContent = `${lat}, ${lng}`;
+    },
+    err=>{ span.textContent = 'Gagal ambil lokasi: ' + err.message; },
+    { enableHighAccuracy:true, timeout:15000 }
+  );
+}
+
+/* ---------------- COUNTER / NO ENTRI ---------------- */
+let counters = { tanam: 0, retak: 0 };
+
+async function loadCounters(){
+  const tRaw = await storeGet('counter_tanam', true);
+  const rRaw = await storeGet('counter_retak', true);
+  counters.tanam = tRaw ? parseInt(tRaw,10) : 0;
+  counters.retak = rRaw ? parseInt(rRaw,10) : 0;
+  document.getElementById('t_no_display').textContent = counters.tanam + 1;
+  document.getElementById('r_no_display').textContent = counters.retak + 1;
+}
+
+async function loadCounts(){
+  const tData = JSON.parse((await storeGet('data_tanam', true)) || '[]');
+  const rData = JSON.parse((await storeGet('data_retak', true)) || '[]');
+  document.getElementById('t_count').textContent = tData.length + ' entri tersimpan';
+  document.getElementById('r_count').textContent = rData.length + ' entri tersimpan';
+}
+
+/* ---------------- GOOGLE SHEET SYNC SETUP ---------------- */
+let gsheetUrl = null;
+
+async function initGSheetSetup(){
+  gsheetUrl = await storeGet('gsheet_url', true);
+  if(gsheetUrl !== null){ return; } // already configured (even empty string means "skipped")
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.innerHTML = `
+    <div class="modal">
+      <h3>Pengaturan Sinkronisasi Google Sheet</h3>
+      <p>Tempelkan URL Google Apps Script Web App untuk mengirim setiap data yang disimpan ke Google Sheet secara otomatis. Pengaturan ini hanya perlu dilakukan sekali. Anda juga bisa melewatinya dan hanya mengunduh Excel/CSV secara manual.</p>
+      <input type="text" id="gsheet_input" placeholder="https://script.google.com/macros/s/.../exec" style="margin-bottom:10px;">
+      <div style="display:flex; gap:8px;">
+        <button class="btn primary" style="background:var(--green);border-color:var(--green)" onclick="saveGSheetUrl()">Simpan</button>
+        <button class="btn ghost" onclick="skipGSheetUrl()">Lewati</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  window._gsheetOverlay = overlay;
+}
+
+async function saveGSheetUrl(){
+  const val = document.getElementById('gsheet_input').value.trim();
+  gsheetUrl = val;
+  await storeSet('gsheet_url', val, true);
+  window._gsheetOverlay.remove();
+}
+async function skipGSheetUrl(){
+  gsheetUrl = '';
+  await storeSet('gsheet_url', '', true);
+  window._gsheetOverlay.remove();
+}
+
+/* ---------------- SIMPAN DATA ---------------- */
+function showLoading(text){
+  document.getElementById('loadingText').textContent = text || 'Menyimpan data…';
+  document.getElementById('loadingOverlay').classList.add('show');
+}
+function hideLoading(){ document.getElementById('loadingOverlay').classList.remove('show'); }
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+function petugasBlock(){
+  return {
+    "Nama Petugas": val('p_nama'),
+    "No ID Petugas": val('p_id'),
+    "Foto Petugas": photoData['p_foto'] ? photoData['p_foto'].name : '',
+    "Nama Humas Pendamping Desa": val('p_humas'),
+    "Foto Humas Pendamping": photoData['p_humas_foto'] ? photoData['p_humas_foto'].name : '',
+    "Tanggal Pendataan": val('p_tanggal')
+  };
+}
+function val(id){ const e = document.getElementById(id); return e ? e.value : ''; }
+
+async function simpanData(type){
+  if(type==='tanam'){
+    if(!val('t_pemilik') || !val('t_kab') || !val('t_kec') || !val('t_desa')){
+      showToast('Lengkapi Nama Pemilik, Kabupaten/Kota, Kecamatan, dan Desa terlebih dahulu.');
+      return;
+    }
+  } else {
+    if(!val('r_pemilik') || !val('r_kab') || !val('r_kec') || !val('r_desa')){
+      showToast('Lengkapi Nama Pemilik, Kabupaten/Kota, Kecamatan, dan Desa terlebih dahulu.');
+      return;
+    }
+  }
+  if(!val('p_nama') || !val('p_id')){
+    showToast('Lengkapi Nama Petugas dan No ID Petugas pada Data Petugas.');
+    return;
+  }
+
+  showLoading('Menyimpan data…');
+
+  let row = {};
+  const noEntri = counters[type] + 1;
+
+  if(type==='tanam'){
+    row = Object.assign({ "No": noEntri }, petugasBlock(), {
+      "Nama Pemilik": val('t_pemilik'),
+      "Kabupaten/Kota": val('t_kab'),
+      "Kecamatan": val('t_kec'),
+      "Desa": val('t_desa'),
+      "Jenis Lahan": val('t_lahan'),
+      "Nama Tanaman": val('t_tanaman'),
+      "Jumlah Tanam Tumbuh": val('t_jumlah'),
+      "Lintasan": val('t_lintasan'),
+      "No Lintasan": val('t_no_lintasan'),
+      "Dari": val('t_dari'),
+      "Sampai Dengan": val('t_sampai'),
+      "Keterangan": val('t_ket'),
+      "Foto": photoData['t_foto'] ? photoData['t_foto'].name : '',
+      "Koordinat": gpsData.t ? `${gpsData.t.lat}, ${gpsData.t.lng}` : ''
+    });
+  } else {
+    row = Object.assign({ "No": noEntri }, petugasBlock(), {
+      "Nama Pemilik": val('r_pemilik'),
+      "Kabupaten/Kota": val('r_kab'),
+      "Kecamatan": val('r_kec'),
+      "Desa": val('r_desa'),
+      "Dusun": val('r_dusun'),
+      "RT": val('r_rt'),
+      "RW": val('r_rw'),
+      "No KTP": val('r_ktp'),
+      "Jenis Bangunan": val('r_bangunan'),
+      "Lintasan Terdekat": val('r_lintasan'),
+      "No Lintasan": val('r_no_lintasan'),
+      "SP/TR Terdekat": val('r_sptr'),
+      "Keterangan": val('r_ket'),
+      "Koordinat": gpsData.r ? `${gpsData.r.lat}, ${gpsData.r.lng}` : ''
+    });
+    ROOMS.forEach((room, ri)=>{
+      ['Luar','Dalam'].forEach(side=>{
+        const idBase = `room_${ri}_${side}`;
+        row[`${room} - Dinding ${side} (Kondisi)`] = val(idBase+'_kondisi');
+        row[`${room} - Dinding ${side} (Foto)`] = photoData[idBase+'_foto'] ? photoData[idBase+'_foto'].name : '';
+      });
+    });
+  }
+
+  // update counter
+  counters[type] = noEntri;
+  await storeSet('counter_'+type, String(noEntri), true);
+
+  // append to dataset
+  const key = 'data_'+type;
+  const existingRaw = await storeGet(key, true);
+  const existing = existingRaw ? JSON.parse(existingRaw) : [];
+  existing.push(row);
+  await storeSet(key, JSON.stringify(existing), true);
+
+  // sync to google sheet if configured
+  if(gsheetUrl){
+    showLoading('Menyinkronkan ke Google Sheet…');
+    try{
+      await fetch(gsheetUrl, {
+        method:'POST',
+        mode:'no-cors',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ type, row })
+      });
+    }catch(e){ console.error('Sinkron gagal', e); }
+  }
+
+  await storeSet('last_petugas', JSON.stringify({
+    nama: val('p_nama'), id: val('p_id'), humas: val('p_humas')
+  }), false);
+
+  hideLoading();
+  showToast(`Data No. ${noEntri} berhasil disimpan.`);
+
+  resetEntryFields(type);
+  await loadCounters();
+  await loadCounts();
+}
+
+function resetEntryFields(type){
+  if(type==='tanam'){
+    ['t_pemilik','t_lahan','t_tanaman','t_jumlah','t_no_lintasan','t_dari','t_sampai','t_ket'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('t_kab').value=''; cascadeLocation('t');
+    document.getElementById('t_lintasan').value='RL';
+    document.getElementById('t_gps_val').textContent='Belum diambil'; gpsData.t=null;
+    document.getElementById('t_foto_thumb').src=''; document.getElementById('t_foto_thumb').classList.add('empty');
+    delete photoData['t_foto'];
+  } else {
+    ['r_pemilik','r_dusun','r_rt','r_rw','r_ktp','r_sptr','r_ket','r_no_lintasan'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('r_kab').value=''; cascadeLocation('r');
+    document.getElementById('r_bangunan').value='Permanen';
+    document.getElementById('r_lintasan').value='RL';
+    document.getElementById('r_gps_val').textContent='Belum diambil'; gpsData.r=null;
+    buildRooms();
+    Object.keys(photoData).forEach(k=>{ if(k.startsWith('room_')) delete photoData[k]; });
+  }
+}
+
+/* ---------------- EXPORT ---------------- */
+async function exportData(type, format){
+  const raw = await storeGet('data_'+type, true);
+  const data = raw ? JSON.parse(raw) : [];
+  if(data.length===0){ showToast('Belum ada data untuk diunduh.'); return; }
+  const ws = XLSX.utils.json_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, type==='tanam' ? 'Tanam Tumbuh' : 'Rumah Retak');
+  const fname = `satudataSCI_${type}_${new Date().toISOString().slice(0,10)}.${format}`;
+  if(format==='xlsx'){ XLSX.writeFile(wb, fname); }
+  else { XLSX.writeFile(wb, fname, { bookType:'csv' }); }
+}
+
+/* ---------------- BOOT ---------------- */
+async function boot(){
+  populateKab('t'); populateKab('r');
+  cascadeLocation('t'); cascadeLocation('r');
+  buildRooms();
+  document.getElementById('p_tanggal').value = new Date().toISOString().slice(0,10);
+
+  const lastP = await storeGet('last_petugas', false);
+  if(lastP){
+    try{
+      const lp = JSON.parse(lastP);
+      document.getElementById('p_nama').value = lp.nama || '';
+      document.getElementById('p_id').value = lp.id || '';
+      document.getElementById('p_humas').value = lp.humas || '';
+    }catch(e){}
+  }
+
+  await loadCounters();
+  await loadCounts();
+  await initGSheetSetup();
+}
+boot();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('service-worker.js').catch(err => console.error('SW gagal:', err));
+  });
+}
+</script>
+</body>
+</html>
